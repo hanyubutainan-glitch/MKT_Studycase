@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đọc Hiểu Tiếng Trung Thương Mại & Case Study Marketing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background-color: #f8fafc;
+        }
+        .cn-text {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        /* Hiệu ứng từ vựng có thể chạm/bấm */
+        .vocab-token {
+            display: inline;
+            border-bottom: 2px dashed #6366f1;
+            background-color: rgba(99, 102, 241, 0.07);
+            padding: 1px 4px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: #1e1b4b;
+            font-weight: 500;
+        }
+        .vocab-token:hover, .vocab-token.active-word {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-bottom-color: #4f46e5;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-sm z-20">
+        <div class="flex items-center gap-3">
+            <div class="bg-emerald-600 text-white p-2.5 rounded-xl shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg md:text-xl text-slate-900 leading-tight">
+                    Đọc Hiểu Thương Mại & Case Study Marketing <span class="cn-text text-emerald-600 font-semibold">(商贸汉语阅读与表达4)</span>
+                </h1>
+                <p class="text-xs md:text-sm text-slate-500">Chạm từ tra nghĩa tức thì • Liên kết chương giáo trình 《市场营销学》 • Luyện đề trắc nghiệm</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+            <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl text-sm font-semibold text-emerald-800">
+                Điểm thi: <span id="scoreDisplay" class="font-bold text-emerald-950">0 / 0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh chọn Bài đọc (3 bài trong tài liệu) -->
+    <div class="bg-slate-900 text-white px-4 md:px-6 py-2.5 shrink-0">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+                <button onclick="selectArticle(0)" id="artBtn0" class="px-4 py-2 rounded-xl text-sm md:text-base font-bold bg-emerald-500 text-white whitespace-nowrap transition shadow-sm">
+                    📄 Bài 1 (Chính): Kangshifu (康师傅)
+                </button>
+                <button onclick="selectArticle(1)" id="artBtn1" class="px-4 py-2 rounded-xl text-sm md:text-base font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">
+                    ☕ Bài 2 (Đọc thêm 1): McDonald's vs Starbucks
+                </button>
+                <button onclick="selectArticle(2)" id="artBtn2" class="px-4 py-2 rounded-xl text-sm md:text-base font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">
+                    👟 Bài 3 (Đọc thêm 2): Adidas vs Nike
+                </button>
+            </div>
+            <div class="text-xs text-slate-300 hidden lg:block">
+                💡 Mẹo: Chạm trực tiếp vào các từ gạch chân màu tím trong bài đọc để xem Pinyin & nghĩa
+            </div>
+        </div>
+    </div>
+
+    <!-- Thanh chuyển Tab chức năng của từng bài -->
+    <nav class="bg-white border-b border-slate-200 px-4 md:px-6 shrink-0 z-10">
+        <div class="max-w-6xl mx-auto flex gap-2 md:gap-4 overflow-x-auto">
+            <button onclick="switchTab('analysis')" id="tabAnalysis" class="px-4 md:px-6 py-3 text-sm md:text-base font-bold text-emerald-600 border-b-4 border-emerald-600 whitespace-nowrap transition">
+                🧭 1. Liên Kết Giáo Trình Marketing
+            </button>
+            <button onclick="switchTab('reading')" id="tabReading" class="px-4 md:px-6 py-3 text-sm md:text-base font-bold text-slate-500 hover:text-slate-800 border-b-4 border-transparent whitespace-nowrap transition">
+                👆 2. Bài Đọc Chạm Tra Từ Mới
+            </button>
+            <button onclick="switchTab('quiz')" id="tabQuiz" class="px-4 md:px-6 py-3 text-sm md:text-base font-bold text-slate-500 hover:text-slate-800 border-b-4 border-transparent whitespace-nowrap transition">
+                ✍️ 3. Đề Thi Trắc Nghiệm (<span id="artQuizCount">10</span> câu)
+            </button>
+        </div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50 relative">
+        <div class="max-w-6xl mx-auto pb-24">
+
+            <!-- TAB 1: PHÂN TÍCH LIÊN KẾT GIÁO TRÌNH MARKETING -->
+            <section id="panelAnalysis" class="space-y-6">
+                <!-- Render bằng JS -->
+            </section>
+
+            <!-- TAB 2: BÀI ĐỌC CHẠM TRA TỪ MỚI -->
+            <section id="panelReading" class="hidden space-y-6">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 text-indigo-950 text-sm md:text-base">
+                        <span class="text-xl">👆</span>
+                        <span><strong>Hướng dẫn:</strong> Chạm/nhấp vào bất kỳ từ nào được tô sáng gạch chân trong văn bản để mở thẻ từ vựng chi tiết.</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleTranslation()" id="btnToggleTrans" class="px-4 py-2 text-sm font-semibold bg-white border border-indigo-300 text-indigo-700 rounded-xl hover:bg-indigo-100 transition">
+                            Dịch Việt từng đoạn: TẮT
+                        </button>
+                        <button onclick="toggleVocabListModal()" class="px-4 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition">
+                            📋 Bảng tổng hợp từ mới (<span id="vocabCountBadge">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Văn bản bài đọc -->
+                <div id="articleBodyContainer" class="bg-white rounded-2xl border border-slate-200 p-5 md:p-8 shadow-sm space-y-6">
+                    <!-- Render bằng JS -->
+                </div>
+
+                <!-- Bảng từ mới tổng hợp (ẩn/hiện) -->
+                <div id="vocabSummaryBox" class="hidden bg-white rounded-2xl border border-slate-200 p-5 md:p-7 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-lg text-slate-900">📚 Danh sách toàn bộ từ mới trọng tâm của bài</h3>
+                        <button onclick="toggleVocabListModal()" class="text-sm text-slate-500 hover:text-slate-800 font-semibold">✕ Đóng</button>
+                    </div>
+                    <div id="vocabGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: TRẮC NGHIỆM NHƯ ĐI THI -->
+            <section id="panelQuiz" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base md:text-lg">Kiểm tra Đọc hiểu & Vận dụng Lý thuyết Marketing</h3>
+                        <p class="text-xs md:text-sm text-slate-500">Bao gồm câu hỏi đọc hiểu văn bản HSK/Thương mại và câu hỏi tình huống Marketing.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleQuizVi()" id="btnQuizVi" class="px-3.5 py-2 text-sm font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl hover:bg-emerald-100 transition">
+                            Gợi ý dịch Việt: BẬT
+                        </button>
+                        <button onclick="resetArticleQuiz()" class="px-3.5 py-2 text-sm font-semibold bg-rose-50 border border-rose-200 text-rose-700 rounded-xl hover:bg-rose-100 transition">
+                            ↺ Làm lại bài này
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quizContainer" class="space-y-5">
+                    <!-- Render bằng JS -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Thẻ Popup Tra Từ Vựng Cố Định Ở Đáy Màn Hình (Khi chạm vào từ) -->
+    <div id="vocabPopupCard" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 w-[94%] max-w-2xl bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-4 md:p-5 z-50 transition-all duration-200 translate-y-40 opacity-0 pointer-events-none">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span id="popWord" class="cn-text text-2xl md:text-3xl font-bold text-amber-400">差异化</span>
+                    <span id="popPinyin" class="text-base md:text-lg font-medium text-emerald-300 bg-slate-800 px-2.5 py-0.5 rounded-lg">chā yì huà</span>
+                    <span id="popPos" class="text-xs uppercase tracking-wider font-bold bg-indigo-600 px-2 py-0.5 rounded">Danh từ / Động từ</span>
+                </div>
+                <p id="popMeaning" class="text-base md:text-lg font-semibold text-white mt-2">Khác biệt hóa (Differentiation)</p>
+                <p id="popMarketingNote" class="text-xs md:text-sm text-slate-300 mt-1.5 bg-slate-800/90 p-2.5 rounded-xl border border-slate-700">
+                    📘 Liên hệ Marketing: Tạo sự khác biệt độc đáo về sản phẩm, giá, bao bì hoặc kênh phân phối so với đối thủ.
+                </p>
+            </div>
+            <button onclick="closeVocabPopup()" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800 text-sm font-bold shrink-0">
+                ✕
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DỮ LIỆU 3 BÀI ĐỌC, PHÂN TÍCH CHƯƠNG GIÁO TRÌNH, TỪ VỰNG & CÂU HỎI THI
+        // ==========================================
+        const articlesData = [
+            {
+                id: 0,
+                badge: "主课文 • Bài 2 (Trang 18–20)",
+                titleCn: "“康师傅”糕饼的竞争策略",
+                titleVi: "Chiến lược cạnh tranh bánh kẹo của 'Kangshifu' (Khang Sư Phụ)",
+                summaryVi: "Là người đến sau (市场后来者) trên thị trường bánh kẹo vốn bị thống trị bởi Oreo, Danone, Garden và Want Want (旺旺), Kangshifu đã bứt phá ngoạn mục nhờ thực thi đồng bộ 4 mũi nhọn khác biệt hóa: Sản phẩm (bánh quy kẹp 3+2 gồm 5 lớp), Giá cả (bánh gạo tuyết tăng lượng 50% nhưng giữ nguyên giá 4.5 tệ), Bao bì (bánh trứng cuộn định vị tầm trung dùng túi nhựa in màu kết hợp khay PVC và hộp giấy cứng thay cho lon thiếc đắt đỏ), và Kênh phân phối (song kiếm hợp bích giữa siêu thị hiện đại và mạng lưới tiệm tạp hóa truyền thống dày đặc tại trường học, tòa nhà văn phòng).",
+                // Phân tích liên kết với giáo trình 《市场营销学》
+                textbookMapping: [
+                    {
+                        chapter: "Chương 6: Phân khúc, Thị trường mục tiêu & Định vị (第六章 市场细分、目标市场和市场定位)",
+                        concept: "Chiến lược Marketing phân biệt (差异性市场营销) & Tìm kiếm khoảng trống định vị (市场空档定位)",
+                        detail: "Ở phân khúc bánh trứng cuộn (蛋酥卷), thị trường bị phân cực hai đầu: hàng rẻ dùng túi nilon sơ sài, hàng cao cấp như Nguyên Lãng (元朗) dùng lon thiếc đắt tiền bất tiện mang đi. Kangshifu đã phát hiện đúng 'khoảng trống thị trường' (空档市场) và định vị ở phân khúc tầm trung (中档定位)."
+                    },
+                    {
+                        chapter: "Chương 7: Chiến lược Sản phẩm & Bao bì (第七章 产品营销策略 — 产品差异化与包装策略)",
+                        concept: "Đổi mới sản phẩm cải tiến (改进/换代新产品) & Vai trò bao bì bảo vệ + tiện lợi (包装策略)",
+                        detail: "1) Sản phẩm: Phá vỡ quy chuẩn truyền thống '2 miếng bánh kẹp 1 lớp nhân' bằng công thức độc quyền '3+2' (3 miếng bánh kẹp 2 lớp kem = 5 tầng) với slogan '层层美味叠叠脆'.\n2) Bao bì: Dùng khay nhựa cứng PVC + túi in màu cho gói thường và hộp giấy cứng cho gói gia đình — vừa chống vỡ bánh trứng cuộn, vừa nhẹ dễ mang theo, lại tiết kiệm chi phí hơn lon thiếc."
+                    },
+                    {
+                        chapter: "Chương 8: Chiến lược Giá Marketing (第八章 价格营销策略 — 渗透定价与变相降价)",
+                        concept: "Định giá thâm nhập thị trường (市场渗透定价法) & Giảm giá gián tiếp (变相低价策略)",
+                        detail: "Khi đối đầu với thế độc tôn của bánh gạo tuyết Want Want (84g giá 4.5 tệ), Kangshifu không đối đầu trực diện về quảng cáo mà tung gói bánh 126g vẫn bán giá 4.5 tệ, in nổi bật chữ 'Tăng lượng 50% (增量50%)'. Đây là hình thức hạ giá đơn vị ngầm để nhanh chóng chiếm thị phần và phá vỡ thế độc quyền."
+                    },
+                    {
+                        chapter: "Chương 9 & 10: Kênh Phân Phối & Xúc Tiến (第九章 分销策略 & 第十章 促销策略)",
+                        concept: "Phân phối mật độ cao (密集分销) & Xúc tiến bán dùng thử (营业推广 - 试吃与买赠)",
+                        detail: "1) Kênh phân phối: Thực hiện 'hai mũi giáp công' (双管齐下) — vừa quản lý tốt kênh hiện đại (大卖场), vừa phủ kín kênh truyền thống (chợ sỉ, tiệm tạp hóa nhỏ quanh trường học, cao ốc văn phòng).\n2) Xúc tiến: Kết hợp phát mẫu dùng thử (派发试吃赠品) và mua tặng kèm (买赠促销) tại điểm bán để kích thích tiêu dùng tức thì."
+                    }
+                ],
+                // Từ điển từ mới chạm là hiện
+                vocab: {
+                    "称道": { pinyin: "chēng dào", pos: "Động từ", meaning: "Ca ngợi, tán dương, khen ngợi", note: "Thường dùng trong cụm 广为称道 (được mọi người rộng rãi ca ngợi)." },
+                    "品类": { pinyin: "pǐn lèi", pos: "Danh từ", meaning: "Chủng loại sản phẩm / Ngành hàng (Product Category)", note: "Chương 7: Quản trị danh mục sản phẩm (产品组合与品类管理)." },
+                    "差异化": { pinyin: "chā yì huà", pos: "Danh từ / Động từ", meaning: "Khác biệt hóa (Differentiation)", note: "Chiến lược tạo điểm khác biệt vượt trội so với đối thủ cạnh tranh." },
+                    "细分": { pinyin: "xì fēn", pos: "Động từ", meaning: "Phân khúc (Segmentation)", note: "Chương 6: 细分目标市场 (Phân khúc thị trường mục tiêu)." },
+                    "脱颖而出": { pinyin: "tuō yǐng ér chū", pos: "Thành ngữ", meaning: "Nổi bật hẳn lên, bứt phá vượt trội", note: "Chỉ doanh nghiệp/sản phẩm vượt lên dẫn đầu giữa đám đông đối thủ." },
+                    "畅销": { pinyin: "chàng xiāo", pos: "Tính từ / Động từ", meaning: "Bán chạy (Best-selling)", note: "Trái nghĩa với 滞销 (bán ế, tồn đọng)." },
+                    "首创": { pinyin: "shǒu chuàng", pos: "Động từ", meaning: "Sáng tạo đầu tiên, khởi xướng", note: "Thể hiện năng lực đổi mới sáng tạo sản phẩm mới (Chương 7)." },
+                    "市场占有率": { pinyin: "shì chǎng zhàn yǒu lǜ", pos: "Danh từ", meaning: "Thị phần (Market Share)", note: "Chương 11: Chỉ số cốt lõi đo lường sức cạnh tranh của doanh nghiệp." },
+                    "如日中天": { pinyin: "rú rì zhōng tiān", pos: "Thành ngữ", meaning: "Như mặt trời giữa trưa (đang ở thời kỳ đỉnh cao hưng thịnh)", note: "Mô tả vị thế thống trị cực thịnh của Want Want trên thị trường bánh gạo." },
+                    "垄断": { pinyin: "lǒng duàn", pos: "Động từ / Danh từ", meaning: "Độc quyền, lũng đoạn (Monopoly)", note: "Chương 8: Cấu trúc thị trường độc quyền thuần túy (纯粹垄断)." },
+                    "代名词": { pinyin: "dài míng cí", pos: "Danh từ", meaning: "Từ đồng nghĩa / Biểu tượng đại diện", note: "Khi nhắc tới sản phẩm là người tiêu dùng nghĩ ngay tới thương hiệu đó." },
+                    "铺天盖地": { pinyin: "pū tiān gài dì", pos: "Thành ngữ", meaning: "Rợp trời rợp đất, phủ sóng dày đặc", note: "Chỉ mật độ phủ sóng quảng cáo dày đặc trên mọi phương tiện truyền thông." },
+                    "正面交锋": { pinyin: "zhèng miàn jiāo fēng", pos: "Động từ", meaning: "Đối đầu trực diện", note: "Cạnh tranh trực tiếp trên cùng một mặt trận với đối thủ mạnh." },
+                    "硬碰硬": { pinyin: "yìng pèng yìng", pos: "Thành ngữ", meaning: "Đối chọi gay gắt, lấy cứng chọi cứng", note: "Đấu trực tiếp vào đúng điểm mạnh nhất của đối thủ (như ngân sách quảng cáo)." },
+                    "增量": { pinyin: "zēng liàng", pos: "Động từ / Danh từ", meaning: "Tăng trọng lượng / Tăng dung tích", note: "Chiến thuật giữ nguyên giá nhưng tăng khối lượng sản phẩm (giảm giá ngầm)." },
+                    "变相": { pinyin: "biàn xiàng", pos: "Tính từ / Phó từ", meaning: "Biến tướng, gián tiếp, trá hình", note: "变相的低价策略: Chiến lược hạ giá gián tiếp." },
+                    "立见成效": { pinyin: "lì jiàn chéng xiào", pos: "Thành ngữ", meaning: "Thấy ngay hiệu quả tức thì", note: "Chỉ chiến lược phát huy tác dụng ngay sau khi tung ra thị trường." },
+                    "买赠": { pinyin: "mǎi zèng", pos: "Danh từ / Động từ", meaning: "Mua hàng tặng kèm quà", note: "Chương 10: Công cụ khuyến mại tiêu dùng (营业推广)." },
+                    "终端": { pinyin: "zhōng duān", pos: "Danh từ", meaning: "Điểm bán lẻ cuối cùng (Retail Terminal)", note: "Chương 9: Nơi hàng hóa tiếp xúc trực tiếp với người tiêu dùng cuối." },
+                    "两极分化": { pinyin: "liǎng jí fēn huà", pos: "Thành ngữ", meaning: "Phân hóa hai cực", note: "Thị trường chia làm 2 thái cực: rất rẻ kém chất lượng và rất đắt xa xỉ." },
+                    "空档市场": { pinyin: "kōng dàng shì chǎng", pos: "Danh từ", meaning: "Khoảng trống thị trường (Market Gap)", note: "Phân khúc nhu cầu chưa được đối thủ nào đáp ứng tốt." },
+                    "面面俱到": { pinyin: "miàn miàn jù dào", pos: "Thành ngữ", meaning: "Chu toàn mọi mặt, bao phủ toàn diện", note: "Chỉ chiến lược phân phối phủ khắp mọi kênh của Kangshifu." },
+                    "双管齐下": { pinyin: "shuāng guǎn qí xià", pos: "Thành ngữ", meaning: "Hai mũi giáp công, tiến hành song song hai hướng", note: "Kết hợp đồng thời kênh siêu thị hiện đại và kênh bán lẻ truyền thống." },
+                    "铺货率": { pinyin: "pū huò lǜ", pos: "Danh từ", meaning: "Tỷ lệ phủ hàng tại điểm bán (Distribution Coverage)", note: "Chương 9: Thước đo hiệu quả của chiến lược phân phối mật độ cao (密集分销)." },
+                    "不遗余力": { pinyin: "bù yí yú lì", pos: "Thành ngữ", meaning: "Dốc toàn lực, không tiếc công sức", note: "Tập trung nguồn lực tối đa cho các điểm bán trọng điểm (trường học, văn phòng)." },
+                    "同质化": { pinyin: "tóng zhì huà", pos: "Danh từ / Động từ", meaning: "Đồng nhất hóa (Homogenization)", note: "Sản phẩm và cách làm Marketing giống hệt nhau, buộc phải dùng khác biệt hóa." }
+                },
+                paragraphs: [
+                    {
+                        cn: "“康师傅”在方便面、茶饮料上的成就一直被人广为【称道】。其实，康师傅的另一块主业，糕饼产品，在市场上的表现同样非常优秀。康师傅糕饼【品类】比较齐全，而且几乎在每一个品类上，康师傅在推广时都曾遭遇不同的强劲的竞争对手。作为一个市场的后来者，康师傅有效地实施了【差异化】营销战略，【细分】目标市场，因而才在短时间内【脱颖而出】，发展成为市场领导品牌。",
+                        vi: "Thành tựu của 'Kangshifu' trong mảng mì ăn liền và trà đóng chai luôn được mọi người rộng rãi ca ngợi. Thực ra, mảng kinh doanh chủ lực khác của Kangshifu là sản phẩm bánh kẹo cũng có thành tích xuất sắc không kém. Chủng loại bánh kẹo của Kangshifu khá đầy đủ, và hầu như ở mỗi chủng loại, khi quảng bá đều từng vấp phải những đối thủ cạnh tranh mạnh mẽ khác nhau. Là người đến sau trên thị trường, Kangshifu đã thực thi hiệu quả chiến lược Marketing khác biệt hóa, phân khúc thị trường mục tiêu, nhờ đó bứt phá nổi bật trong thời gian ngắn và trở thành thương hiệu dẫn đầu thị trường."
+                    },
+                    {
+                        cn: "一、产品差异化：康师傅糕饼上市主打的品类是夹心饼干，当时市场上最【畅销】的中高档产品有纳贝斯克的奥利奥、达能的王子夹心及嘉顿夹心饼干等。针对这些竞争对手的状况，经过充分的调查研究后，康师傅饼业率先推出其主打产品“3+2”奶油苏打夹心，【首创】出3片饼干夹两块奶油馅的产品，使一块饼干居然达到5层，因而吃起来馅的味道更足，再配合“层层美味叠叠脆”的广告语宣传，“3+2”饼干一面市，即大受消费者欢迎。如今“3+2”饼干在夹心饼干类产品销售中高居榜首，【市场占有率】达到30%多。",
+                        vi: "1. Khác biệt hóa sản phẩm: Chủng loại chủ lực khi mới ra mắt của bánh kẹo Kangshifu là bánh quy kẹp kem, lúc đó các sản phẩm trung và cao cấp bán chạy nhất trên thị trường có Oreo của Nabisco, bánh quy kẹp Prince của Danone và Garden... Sau khi nghiên cứu kỹ đối thủ, Kangshifu tiên phong tung ra bánh quy kẹp kem soda '3+2', sáng tạo ra cấu trúc 3 miếng bánh kẹp 2 lớp kem (tổng cộng 5 lớp), giúp vị nhân đậm đà hơn, kết hợp câu khẩu hiệu 'Từng lớp thơm ngon giòn rụm', vừa ra mắt đã được ưa chuộng và hiện chiếm hơn 30% thị phần."
+                    },
+                    {
+                        cn: "二、价格差异化：1999年，康师傅意图进入米果市场，这次所遇到的对手是在米果市场上【如日中天】的旺旺。旺旺雪饼、旺旺仙贝几乎【垄断】了当时中国的米果市场，旺旺已经成为雪米饼的【代名词】，旺旺利用其【铺天盖地】的广告维护着其统治地位。康师傅要进入这块市场，就意味着必然要和旺旺【正面交锋】。但康师傅没有选择在广告方面和旺旺【硬碰硬】，而是有效利用了价格策略。当时旺旺的主打产品是84克的雪米饼，市场价格在4.5元左右。康师傅首先推出雪米饼【增量】包，重量为126克，价格也定为和旺旺的售价一样，只是含量多了50%，并在包装上醒目地注明“增量50%”。但其实这也就是【变相】的低价策略。康师傅的价格策略【立见成效】，同时又通过大量的【买赠】和试吃促销活动等配合，康师傅打破了旺旺在米果市场上的垄断地位，牢牢铺到了各大【终端】的货架上。",
+                        vi: "2. Khác biệt hóa giá cả: Năm 1999, Kangshifu tiến vào thị trường bánh gạo và gặp đối thủ đang ở đỉnh cao hưng thịnh là Want Want — thương hiệu gần như độc quyền thị trường và phủ sóng quảng cáo rợp trời. Thay vì đối đầu trực diện về quảng cáo với Want Want, Kangshifu dùng chiến lược giá: trong khi gói bánh gạo tuyết chủ lực của Want Want nặng 84g giá 4.5 tệ, Kangshifu tung ra gói tăng lượng nặng 126g (nhiều hơn 50%) nhưng bán cùng mức giá 4.5 tệ và in nổi bật 'Tăng lượng 50%'. Thực chất đây là chiến lược hạ giá gián tiếp, kết hợp mua tặng kèm và ăn thử nên lập tức phát huy hiệu quả, phá vỡ thế độc quyền của Want Want."
+                    },
+                    {
+                        cn: "三、包装差异化：康师傅推出蛋酥卷产品时候，市面上同类产品也是【两极分化】，低档产品大都用简单的塑料袋包装，而高档产品比如“元朗”等都是采用金属罐，但金属罐的生产成本和运输成本都很高，导致价格偏高，且不利于携带，普遍只适合在家里食用，不利于反复购买。康师傅就认准了这一【空档市场】，把蛋酥卷的价格定位为中档。普通装采用彩印塑料袋加PVC结合包装，PVC有一定的硬度，对蛋卷产品有一定的保护作用，且轻巧、运输携带方便。家庭装则采用硬纸盒包装，既省了成本，又保证了包装的档次，还能有效防止产品的破碎。",
+                        vi: "3. Khác biệt hóa bao bì: Khi Kangshifu tung ra bánh trứng cuộn, sản phẩm cùng loại trên thị trường đang phân hóa hai cực: hàng bình dân dùng túi nilon đơn giản, còn hàng cao cấp như Nguyên Lãng dùng lon thiếc giá cao, cồng kềnh khó mang theo nên khó mua lặp lại. Kangshifu nhắm trúng khoảng trống thị trường này, định vị tầm trung: gói thường dùng túi nhựa in màu kết hợp khay PVC cứng giúp bảo vệ bánh không vỡ mà vẫn nhẹ tiện mang đi; gói gia đình dùng hộp giấy cứng vừa tiết kiệm chi phí vừa sang trọng."
+                    },
+                    {
+                        cn: "四、渠道差异化：在渠道的选择上，其糕饼产品的销售渠道居然做到了“【面面俱到】”。主要竞争对手都普遍把大卖场作为主战场，而逐渐忽视了传统渠道如批发市场、零售店等的运作。康师傅采用的方法是【双管齐下】，既重点管理好大卖场的销售，又不放弃传统渠道。在大多数城市，同类产品中，康师傅在零售店的【铺货率】是最高的。特别是对学校、酒店、写字楼附近的零售店，康师傅更是【不遗余力】。在市场竞争日益激烈、产品和营销方法日益【同质化】的今天，康师傅糕饼的成功的确有许多值得我们借鉴之处。",
+                        vi: "4. Khác biệt hóa kênh phân phối: Kênh bán bánh kẹo của Kangshifu đạt tới mức 'chu toàn mọi mặt'. Khi các đối thủ chỉ tập trung vào đại siêu thị mà bỏ quên kênh truyền thống, Kangshifu áp dụng 'hai mũi giáp công', vừa quản lý tốt đại siêu thị vừa giữ vững chợ sỉ và tiệm tạp hóa, đạt tỷ lệ phủ hàng cao nhất, đặc biệt dốc toàn lực tại trường học, khách sạn và tòa nhà văn phòng."
+                    }
+                ],
+                quizzes: [
+                    {
+                        id: 101,
+                        type: "Đọc hiểu nội dung",
+                        qCn: "1. 康师傅“3+2”夹心饼干能够迅速受到消费者欢迎的主要原因是什么？",
+                        qVi: "Nguyên nhân chính giúp bánh quy kẹp '3+2' của Kangshifu nhanh chóng được người tiêu dùng đón nhận là gì?",
+                        optsCn: ["A. 价格比所有竞争对手都便宜一半", "B. 独创3片饼干夹2层馅（共5层），馅味更足并配合广告语", "C. 采用了昂贵的金属罐高档包装", "D. 只在大型高端超市独家销售"],
+                        optsVi: ["Giá rẻ hơn một nửa so với tất cả đối thủ", "Sáng tạo độc quyền 3 miếng bánh kẹp 2 lớp kem (5 tầng), vị nhân đậm đà kết hợp slogan", "Sử dụng bao bì lon thiếc cao cấp đắt tiền", "Chỉ bán độc quyền tại các siêu thị cao cấp lớn"],
+                        correct: 1,
+                        explain: "Bài đọc nêu rõ: Kangshifu phá vỡ cách làm truyền thống 2 bánh 1 nhân, sáng tạo ra 3 bánh 2 nhân (5 tầng) khiến vị nhân đậm đà hơn, kết hợp slogan '层层美味叠叠脆'."
+                    },
+                    {
+                        id: 102,
+                        type: "Vận dụng Marketing (Chương 8)",
+                        qCn: "2. 康师傅雪米饼推出126克“增量50%”包装且售价仍为4.5元（与旺旺84克同价），这在市场营销学中属于哪种定价策略？",
+                        qVi: "Bánh gạo tuyết Kangshifu tung gói 126g 'tăng lượng 50%' với giá vẫn 4.5 tệ (bằng giá gói 84g của Want Want), trong Marketing học đây thuộc chiến lược giá nào?",
+                        optsCn: ["A. 市场撇脂定价法（高价厚利）", "B. 市场渗透定价法与变相低价策略", "C. 声望定价法", "D. 季节性折扣定价"],
+                        optsVi: ["Định giá hớt váng thị trường (giá cao lãi dày)", "Định giá thâm nhập thị trường & Chiến lược hạ giá gián tiếp", "Định giá uy tín", "Định giá chiết khấu theo mùa"],
+                        correct: 1,
+                        explain: "Theo Chương 8 giáo trình 《市场营销学》, việc giữ nguyên giá bán nhưng tăng khối lượng thêm 50% thực chất là hạ đơn giá để nhanh chóng chiếm thị phần và phá vỡ thế độc quyền của đối thủ."
+                    },
+                    {
+                        id: 103,
+                        type: "Vận dụng Marketing (Chương 6 & 7)",
+                        qCn: "3. 康师傅蛋酥卷针对塑料袋包装太低档、金属罐包装太贵且不便携带的现状，推出PVC结合包装和硬纸盒包装，这体现了什么营销思维？",
+                        qVi: "Trước thực trạng bao bì túi nilon quá bình dân còn lon thiếc quá đắt và bất tiện mang đi, Kangshifu tung bao bì kết hợp PVC và hộp giấy cứng, điều này thể hiện tư duy Marketing gì?",
+                        optsCn: ["A. 盲目模仿竞争对手包装", "B. 填补市场空档定位，兼顾包装的保护功能与便利性", "C. 无品牌化低成本战略", "D. 过度包装策略"],
+                        optsVi: ["Bắt chước mù quáng bao bì đối thủ", "Lấp đầy khoảng trống định vị thị trường, kết hợp công năng bảo vệ và sự tiện lợi của bao bì", "Chiến lược không thương hiệu chi phí thấp", "Chiến lược bao bì quá mức"],
+                        correct: 1,
+                        explain: "Liên hệ Chương 6 (Định vị khoảng trống thị trường tầm trung) và Chương 7 (Bao bì phải bảo vệ sản phẩm chống vỡ và thuận tiện vận chuyển, mang theo)."
+                    },
+                    {
+                        id: 104,
+                        type: "Vận dụng Marketing (Chương 9)",
+                        qCn: "4. 康师傅糕饼在学校、写字楼、酒店附近的零售店实现极高的“铺货率”，这属于哪种分销渠道宽度策略？",
+                        qVi: "Bánh kẹo Kangshifu đạt 'tỷ lệ phủ hàng' cực cao tại các tiệm bán lẻ gần trường học, tòa nhà văn phòng, khách sạn, đây thuộc chiến lược độ rộng kênh phân phối nào?",
+                        optsCn: ["A. 独家分销 (Exclusive Distribution)", "B. 选择分销 (Selective Distribution)", "C. 密集分销 (Intensive Distribution)", "D. 零层直接分销"],
+                        optsVi: ["Phân phối độc quyền", "Phân phối chọn lọc", "Phân phối rộng rãi / mật độ cao (密集分销)", "Phân phối trực tiếp 0 cấp"],
+                        correct: 2,
+                        explain: "Chương 9 giáo trình: Bánh kẹo là hàng tiêu dùng tiện lợi (便利品), cần áp dụng phân phối mật độ cao (密集分销) để có mặt ở mọi ngóc ngách bán lẻ."
+                    },
+                    {
+                        id: 105,
+                        type: "Đọc hiểu từ vựng",
+                        qCn: "5. 文中提到康师傅在渠道上采取“双管齐下”的方法，这里的“双管齐下”具体指什么？",
+                        qVi: "Trong bài nhắc tới Kangshifu áp dụng phương pháp '双管齐下' về kênh phân phối, cụm từ này cụ thể chỉ điều gì?",
+                        optsCn: ["A. 同时生产方便面和茶饮料", "B. 既重视大卖场等现代渠道，又不放弃批发市场和零售店等传统渠道", "C. 同时在电视和报纸上做广告", "D. 同时采用低价和高价两种包装"],
+                        optsVi: ["Đồng thời sản xuất mì ăn liền và trà đóng chai", "Vừa coi trọng kênh hiện đại như đại siêu thị, vừa không từ bỏ kênh truyền thống như chợ sỉ và tiệm bán lẻ", "Đồng thời quảng cáo trên tivi và báo giấy", "Đồng thời dùng hai loại bao bì giá rẻ và giá cao"],
+                        correct: 1,
+                        explain: "Đoạn 4 ghi rõ: '既重点管理好大卖场的销售，又不放弃传统渠道' (Vừa quản lý trọng điểm doanh số đại siêu thị, vừa không bỏ kênh truyền thống)."
+                    }
+                ]
+            },
+            {
+                id: 1,
+                badge: "副课文一 • Bài 2 (Trang 23–25)",
+                titleCn: "麦当劳（中国）的咖啡炮弹",
+                titleVi: "Cú tấn công cà phê của McDonald's (Trung Quốc)",
+                summaryVi: "McDonald's tung thương hiệu McCafé với cam kết hạt cà phê tuyển chọn, xay pha tại chỗ, phục vụ 24/24 và giá chỉ 7–8 tệ (rẻ bằng 1/3 giá 20 tệ của Starbucks), kèm 1 triệu ly uống thử miễn phí và ngân sách quảng cáo khổng lồ (820 triệu USD tại Mỹ năm 2008, gấp 30 lần Starbucks). Trong khi CEO Starbucks Howard Schultz tự tin vào 'trải nghiệm không gian quán và văn hóa cà phê', doanh số cùng cửa hàng của Starbucks tại Bắc Mỹ vẫn giảm 8% và phải đóng cửa, cắt giảm nhân sự. Tuy nhiên, tại thị trường Trung Quốc nơi cà phê chưa phải nhu yếu phẩm hàng ngày, cuộc chiến giữa 'cà phê mang đi giá rẻ' và 'văn hóa quán cà phê' vẫn đầy biến số.",
+                textbookMapping: [
+                    {
+                        chapter: "Chương 1 & Chương 6: Giá trị khách hàng & Định vị khác biệt (价值定位与品牌体验)",
+                        concept: "Marketing trải nghiệm (体验营销) vs Định vị tiện lợi & giá rẻ (平价便捷定位)",
+                        detail: "Starbucks không chỉ bán cà phê mà bán 'văn hóa quán cà phê' (không gian thứ ba với mùi hương cà phê, bàn ghế gỗ, ánh sáng ấm cúng và dịch vụ pha chế theo yêu cầu). Ngược lại, McCafé định vị 'cà phê mang đi giá bình dân, chất lượng tương đương, mua nhanh 24/7'."
+                    },
+                    {
+                        chapter: "Chương 3 & Chương 11: Môi trường cạnh tranh & Điểm mù chiến lược (竞争者分析与战略盲点)",
+                        concept: "Cận thị cạnh tranh / Đánh giá thấp đối thủ thay thế (低估跨界竞争者)",
+                        detail: "Ban đầu lãnh đạo Starbucks cho rằng cà phê giá rẻ không đe dọa được phân khúc trải nghiệm cao cấp của mình, dẫn đến phản ứng chậm chạp khi McDonald's tấn công bằng cả giá rẻ lẫn chi phí quảng cáo gấp 30 lần."
+                    },
+                    {
+                        chapter: "Chương 8 & Chương 10: Chiến lược Giá & Tổ hợp Xúc tiến (定价策略与促销组合)",
+                        concept: "Định giá thâm nhập (渗透定价) + Khuyến mại dùng thử (免费赠饮) + Quảng cáo đại trà (大规模广告)",
+                        detail: "McCafé kết hợp giá bán 7–8 tệ (bằng 1/3 đối thủ), phát tặng 1 triệu ly miễn phí khi ra mắt (khuyến mại kích cầu dùng thử) và chi 820 triệu USD quảng cáo để định hình lại thói quen tiêu dùng."
+                    },
+                    {
+                        chapter: "Chương 4: Hành vi người tiêu dùng & Yếu tố văn hóa (消费者行为与文化环境)",
+                        concept: "Thói quen tiêu dùng bản địa & Sự biến đổi văn hóa (消费习惯与文化变迁)",
+                        detail: "Ở Trung Quốc, cà phê chưa phải nhu yếu phẩm như ở Âu Mỹ, người tiêu dùng ban đầu đến quán cà phê để trải nghiệm không gian văn hóa. Vì vậy chiến lược giá rẻ của McCafé có thể bị giảm hiệu lực đôi chút, nhưng nhận thức cảm tính của người tiêu dùng luôn thay đổi theo truyền thông."
+                    }
+                ],
+                vocab: {
+                    "炮弹": { pinyin: "pào dàn", pos: "Danh từ", meaning: "Đạn pháo (ẩn dụ: đòn tấn công mạnh mẽ)", note: "咖啡炮弹: Đòn tấn công dồn dập vào thị trường cà phê của McDonald's." },
+                    "精选": { pinyin: "jīng xuǎn", pos: "Động từ / Tính từ", meaning: "Tuyển chọn kỹ lưỡng", note: "精选咖啡豆: Hạt cà phê được tuyển chọn kỹ." },
+                    "承诺": { pinyin: "chéng nuò", pos: "Động từ / Danh từ", meaning: "Cam kết, lời hứa", note: "Tạo niềm tin về chất lượng dù mức giá bán rất rẻ." },
+                    "著称": { pinyin: "zhù chēng", pos: "Động từ", meaning: "Nổi tiếng về..., trứ danh", note: "以卖汉堡、薯条著称: Nổi tiếng nhờ bán hamburger và khoai tây chiên." },
+                    "连锁店": { pinyin: "lián suǒ diàn", pos: "Danh từ", meaning: "Chuỗi cửa hàng (Chain Store)", note: "Chương 9: Hệ thống phân phối theo chiều dọc dạng tập đoàn/nhượng quyền." },
+                    "前所未有": { pinyin: "qián suǒ wèi yǒu", pos: "Thành ngữ", meaning: "Chưa từng có tiền lệ", note: "Mô tả sức ép cạnh tranh khốc liệt chưa từng thấy đối với Starbucks." },
+                    "相差无几": { pinyin: "xiāng chà wú jǐ", pos: "Thành ngữ", meaning: "Chênh lệch không đáng kể, gần như tương đương", note: "Khẩu vị của McCafé gần như không kém cạnh so với Starbucks." },
+                    "不惜血本": { pinyin: "bù xī xuè běn", pos: "Thành ngữ", meaning: "Không tiếc vốn liếng, chi mạnh tay", note: "McDonald's chi tới 820 triệu USD cho quảng cáo tại Mỹ." },
+                    "正视": { pinyin: "zhèng shì", pos: "Động từ", meaning: "Nhìn thẳng vào, coi trọng đúng mức", note: "CEO Starbucks ban đầu không chịu nhìn thẳng vào mối đe dọa cạnh tranh." },
+                    "诱走": { pinyin: "yòu zǒu", pos: "Động từ", meaning: "Lôi kéo, dụ dỗ khách hàng rời đi", note: "Chỉ sự chuyển dịch khách hàng sang thương hiệu đối thủ." },
+                    "同店销售额": { pinyin: "tóng diàn xiāo shòu é", pos: "Danh từ", meaning: "Doanh số trên cùng một cửa hàng (Same-store sales)", note: "Chỉ số tài chính đo sức khỏe tăng trưởng thực chất của chuỗi bán lẻ." },
+                    "按捺不住": { pinyin: "àn nà bú zhù", pos: "Thành ngữ", meaning: "Không kìm nén nổi (sự phấn khích)", note: "Chủ tịch McDonald's Mỹ không giấu nổi niềm vui trước doanh số tăng vọt." },
+                    "平价": { pinyin: "píng jià", pos: "Tính từ / Danh từ", meaning: "Giá bình dân, giá phải chăng", note: "平价咖啡店: Quán cà phê bình dân (như McCafé, 85°C)." },
+                    "本质差别": { pinyin: "běn zhì chā bié", pos: "Danh từ", meaning: "Sự khác biệt về bản chất", note: "Khách hàng nhận xét hương vị cà phê không khác nhau về bản chất." },
+                    "定制服务": { pinyin: "dìng zhì fú wù", pos: "Danh từ", meaning: "Dịch vụ cá nhân hóa / pha chế theo yêu cầu", note: "Chương 1 & 7: 口味定制服务 giúp tăng giá trị cảm nhận của khách hàng." },
+                    "必需品": { pinyin: "bì xū pǐn", pos: "Danh từ", meaning: "Nhu yếu phẩm, hàng thiết yếu", note: "Chương 8: Hàng thiết yếu có độ co giãn của cầu theo giá thấp." },
+                    "打个折扣": { pinyin: "dǎ gè zhé kòu", pos: "Cụm động từ", meaning: "Giảm bớt hiệu quả / Giảm giá", note: "Ở đây mang nghĩa bóng: hiệu quả của chiến lược giá rẻ bị giảm bớt." }
+                },
+                paragraphs: [
+                    {
+                        cn: "麦当劳能让中国消费者像爱上汉堡一样爱上咖啡吗？【精选】咖啡豆、现场磨煮、24小时营业，买一杯这样的咖啡只需七八块钱，这是麦当劳做出的【承诺】。以卖汉堡、薯条【著称】的麦当劳宣称，从2009年6月3日起，将把麦咖啡（McCafé）印在北京、上海和广州等7个城市的固定菜单上，并在初期提供100万杯免费赠饮。从欧洲到北美再到中国，麦当劳使星巴克这家咖啡【连锁店】遭遇了【前所未有】的冲击。",
+                        vi: "Liệu McDonald's có thể khiến người tiêu dùng Trung Quốc yêu cà phê như đã từng yêu hamburger không? Hạt cà phê tuyển chọn, xay pha tại chỗ, mở cửa 24 giờ, mua một ly cà phê như vậy chỉ tốn 7–8 tệ, đó là lời cam kết của McDonald's. Nổi tiếng với hamburger và khoai tây chiên, McDonald's tuyên bố đưa McCafé vào thực đơn cố định tại 7 thành phố như Bắc Kinh, Thượng Hải, Quảng Châu và tặng miễn phí 1 triệu ly giai đoạn đầu, tạo ra cú sốc chưa từng có cho chuỗi Starbucks."
+                    },
+                    {
+                        cn: "近两三年中，麦咖啡以【相差无几】的口味、更广泛的连锁店和低廉的价格打击了对手。不仅如此，麦当劳还在市场推广投入上【不惜血本】。2008年，仅在美国市场，麦当劳就花了8.2亿美元做广告，这是星巴克当年广告花销的30倍。但星巴克CEO霍华德·舒尔茨也不愿【正视】这种竞争。他强调，星巴克的优势是顾客体验和公司文化，而并不担心麦当劳会【诱走】它的顾客：“客人们不是离开星巴克，他们只是来得少一点而已。”",
+                        vi: "Trong 2–3 năm gần đây, McCafé tấn công đối thủ bằng hương vị gần như tương đương, mạng lưới chuỗi cửa hàng rộng khắp hơn và mức giá rẻ. Không chỉ vậy, McDonald's còn chi mạnh tay không tiếc vốn cho quảng bá: riêng tại Mỹ năm 2008 đã chi 820 triệu USD làm quảng cáo, gấp 30 lần Starbucks. Tuy nhiên CEO Starbucks Howard Schultz không muốn nhìn thẳng vào sự cạnh tranh này, nhấn mạnh ưu thế của Starbucks là trải nghiệm khách hàng và văn hóa công ty."
+                    },
+                    {
+                        cn: "但顾客并非只减少了“一点点”。自2008年下半年起，星巴克在美国、澳大利亚、欧洲等市场关店、裁员，收缩规模以减少开支。2009年3月底，星巴克在其北美总部的【同店销售额】下降了8%。麦当劳的情况却恰恰相反，其美国总裁唐·汤普森在记者发布会上【按捺不住】自己的兴奋：“我们现在的生意非常好，好到已经超出了我们的想象。”",
+                        vi: "Nhưng khách hàng không chỉ giảm 'một chút'. Từ nửa cuối năm 2008, Starbucks phải đóng cửa hàng, sa thải nhân viên tại Mỹ, Úc, châu Âu; cuối tháng 3/2009 doanh số cùng cửa hàng tại Bắc Mỹ giảm 8%. Ngược lại, chủ tịch McDonald's Mỹ Don Thompson không giấu nổi sự phấn khích vì doanh số vượt xa tưởng tượng."
+                    },
+                    {
+                        cn: "长久以来，星巴克卖的不仅仅是咖啡，还在经营一种咖啡店文化。在中国，一杯星巴克咖啡平均价格为20元左右，这相当于麦咖啡和其他【平价】咖啡店售价的3倍，但它在口味上并不具备明显优势。一位在上海工作的台湾人说，他并没有感觉平价咖啡和星巴克的口味有什么【本质差别】，但是他认同星巴克的气氛和口味【定制服务】。“整店都是浓浓的咖啡香，木质桌椅、灯光也都比较舒服。”他觉得，麦咖啡、85度C使他有一种买完咖啡就得离开的感觉。但这种体验也是易于模仿的。而且并非所有人都热衷咖啡店文化。“能带走的咖啡”伴随低价，也正成为消费者的另一种选择。",
+                        vi: "Lâu nay Starbucks bán không chỉ là cà phê mà là văn hóa quán cà phê. Tại Trung Quốc, một ly Starbucks giá khoảng 20 tệ, gấp 3 lần McCafé và các quán bình dân khác dù hương vị không vượt trội rõ rệt. Một người Đài Loan làm việc tại Thượng Hải cho biết anh không thấy khác biệt bản chất về vị cà phê, nhưng đánh giá cao bầu không khí, bàn ghế gỗ, ánh sáng và dịch vụ pha chế theo yêu cầu của Starbucks, trong khi các quán bình dân tạo cảm giác mua xong là đi ngay. Tuy vậy, không phải ai cũng mê văn hóa ngồi quán; 'cà phê mang đi' kèm giá rẻ đang trở thành lựa chọn mới."
+                    },
+                    {
+                        cn: "在中国，麦咖啡能复制其在欧洲和北美市场的成功吗？星巴克已经在中国内地培育了一群适应咖啡店文化的中国消费者。在一个咖啡远没有成为【必需品】的市场，麦当劳的低价策略或许要【打个折扣】。但是，所有作用于感觉之上的东西都是易变的，没有人能确保接下来会发生什么事。而现在，在正热播的中国版广告中，麦咖啡也在强调着生活方式的变化，如同当年星巴克所做的一样。",
+                        vi: "Tại Trung Quốc, liệu McCafé có lặp lại được thành công ở Âu Mỹ không? Starbucks đã nuôi dưỡng được một nhóm khách hàng quen với văn hóa quán cà phê. Ở một thị trường mà cà phê còn lâu mới trở thành nhu yếu phẩm, chiến lược giá rẻ của McDonald's có thể bị giảm bớt hiệu lực. Nhưng mọi thứ tác động lên cảm giác đều dễ thay đổi, và quảng cáo McCafé bản Trung Quốc hiện cũng đang nhấn mạnh sự thay đổi phong cách sống giống như cách Starbucks từng làm."
+                    }
+                ],
+                quizzes: [
+                    {
+                        id: 201,
+                        type: "Đọc hiểu nội dung",
+                        qCn: "1. 根据文章，星巴克在中国的咖啡定价大约是麦咖啡的多少倍？原因是什么？",
+                        qVi: "Theo bài đọc, giá cà phê của Starbucks tại Trung Quốc cao gấp khoảng bao nhiêu lần McCafé? Nguyên nhân là gì?",
+                        optsCn: ["A. 2倍，因为星巴克咖啡豆进口关税高", "B. 3倍，因为星巴克经营的是咖啡店文化、环境氛围和口味定制服务", "C. 5倍，因为星巴克24小时营业", "D. 30倍，因为星巴克广告费用更高"],
+                        optsVi: ["Gấp 2 lần, do thuế nhập khẩu hạt cà phê cao", "Gấp 3 lần (20 tệ so với 7–8 tệ), do Starbucks kinh doanh văn hóa quán cà phê, bầu không khí và dịch vụ pha chế theo yêu cầu", "Gấp 5 lần, do Starbucks mở cửa 24 giờ", "Gấp 30 lần, do chi phí quảng cáo của Starbucks cao hơn"],
+                        correct: 1,
+                        explain: "Bài đọc nêu rõ: Starbucks giá khoảng 20 tệ, gấp 3 lần McCafé (7–8 tệ). Khách hàng trả tiền cho bầu không khí quán (hương thơm, bàn ghế gỗ, ánh sáng) và dịch vụ tùy chỉnh khẩu vị."
+                    },
+                    {
+                        id: 202,
+                        type: "Vận dụng Marketing (Chương 1 & 7)",
+                        qCn: "2. 星巴克强调“卖的不仅仅是咖啡，还在经营一种咖啡店文化与顾客体验”，这体现了哪种现代营销理论？",
+                        qVi: "Starbucks nhấn mạnh 'bán không chỉ là cà phê mà đang kinh doanh văn hóa quán cà phê và trải nghiệm khách hàng', điều này thể hiện lý thuyết Marketing hiện đại nào?",
+                        optsCn: ["A. 生产观念（只关注降低生产成本）", "B. 体验营销与文化营销（感官、情感与生活方式体验）", "C. 推销观念（强行推销库存）", "D. 工业品直接分销理论"],
+                        optsVi: ["Quan điểm sản xuất (chỉ tập trung giảm giá thành)", "Marketing trải nghiệm & Marketing văn hóa (trải nghiệm giác quan, cảm xúc và phong cách sống)", "Quan điểm bán hàng (ép bán hàng tồn)", "Lý thuyết phân phối trực tiếp hàng công nghiệp"],
+                        correct: 1,
+                        explain: "Chương 1 giáo trình 《市场营销学》: Marketing trải nghiệm tác động qua 5 giác quan và cảm xúc của khách hàng, biến không gian quán thành 'nơi chốn thứ ba' ngoài nhà và công sở."
+                    },
+                    {
+                        id: 203,
+                        type: "Vận dụng Marketing (Chương 10)",
+                        qCn: "3. 麦咖啡进入中国7个城市初期提供“100万杯免费赠饮”，这种促销方式属于促销组合中的哪一种？",
+                        qVi: "Khi mới vào 7 thành phố Trung Quốc, McCafé tặng '1 triệu ly uống thử miễn phí', hình thức này thuộc công cụ nào trong tổ hợp xúc tiến?",
+                        optsCn: ["A. 营业推广 / 销售促进（免费样品试用，刺激短期尝试）", "B. 公共关系危机处理", "C. 人员推销", "D. 密封投标定价"],
+                        optsVi: ["Khuyến mại / Xúc tiến bán (tặng mẫu dùng thử miễn phí để kích thích trải nghiệm ngắn hạn)", "Xử lý khủng hoảng quan hệ công chúng", "Bán hàng cá nhân", "Định giá đấu thầu kín"],
+                        correct: 0,
+                        explain: "Chương 10 giáo trình: Phát mẫu dùng thử miễn phí (免费赠饮/样品) là công cụ kinh điển của Khuyến mại (营业推广) nhằm giảm rủi ro cảm nhận cho khách hàng mới."
+                    },
+                    {
+                        id: 204,
+                        type: "Đọc hiểu suy luận",
+                        qCn: "4. 作者为什么认为麦当劳的低价策略在中国市场“或许要打个折扣”？",
+                        qVi: "Tại sao tác giả cho rằng chiến lược giá rẻ của McDonald's tại thị trường Trung Quốc 'có lẽ sẽ bị giảm bớt hiệu lực'?",
+                        optsCn: ["A. 因为中国消费者不喜欢喝咖啡", "B. 因为在中国咖啡远未成为日常必需品，部分消费者更看重咖啡店文化体验", "C. 因为麦当劳在中国的门店数量太少", "D. 因为政府禁止低价销售咖啡"],
+                        optsVi: ["Vì người tiêu dùng Trung Quốc không thích uống cà phê", "Vì ở Trung Quốc cà phê còn lâu mới là nhu yếu phẩm hàng ngày, một bộ phận khách hàng coi trọng trải nghiệm văn hóa quán cà phê hơn", "Vì số lượng cửa hàng McDonald's ở Trung Quốc quá ít", "Vì chính phủ cấm bán cà phê giá rẻ"],
+                        correct: 1,
+                        explain: "Đoạn cuối bài nêu rõ: Starbucks đã bồi dưỡng nhóm khách quen với văn hóa quán cà phê, và trong một thị trường cà phê chưa phải nhu yếu phẩm thì chiến lược giá rẻ sẽ bị giảm tác dụng."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                badge: "副课文二 • Bài 2 (Trang 25–27)",
+                titleCn: "阿迪与耐克：一个字的差距",
+                titleVi: "Adidas và Nike: Khoảng cách chỉ một chữ",
+                summaryVi: "Năm 1972 khi Nike ra đời, Adidas đang độc chiếm gần 100% thị phần giày thể thao cao cấp toàn cầu. Nhưng đến năm 1980, Nike đã vượt qua Adidas để chiếm ~50% thị phần Mỹ và vươn lên ngôi vương thế giới. Bí quyết nằm ở việc Nike nắm bắt làn sóng thể thao đại chúng thập niên 1970 và khác biệt ở đúng MỘT CHỮ trong khẩu hiệu chiến lược: Adidas hướng tới 'Mỗi tủ giày gia đình Mỹ có MỘT đôi giày Adidas' (tập trung chất lượng đỉnh cao cho vận động viên chuyên nghiệp), còn Nike hướng tới 'Mỗi tủ giày gia đình Mỹ có MƯỜI đôi giày Nike' (phân khúc theo từng tình huống sử dụng: giày chạy bộ, leo núi, đi bộ...).",
+                textbookMapping: [
+                    {
+                        chapter: "Chương 1 & Chương 2: Quan niệm Marketing & Tầm nhìn Chiến lược (营销观念与企业战略目标)",
+                        concept: "Quan điểm Sản phẩm (产品观念 - Adidas) vs Quan điểm Marketing hướng thị trường (市场营销观念 - Nike)",
+                        detail: "Người sáng lập Adidas Adolf Dassler xuất thân là thợ đóng giày và vận động viên nên theo đuổi mục tiêu 'cung cấp đôi giày tốt nhất cho mỗi vận động viên' (thiên về hoàn thiện kỹ thuật sản phẩm). Người sáng lập Nike Phil Knight đặt mục tiêu 'xây dựng công ty giày thể thao số 1 thế giới' (lấy thị phần và nhu cầu số đông làm trung tâm)."
+                    },
+                    {
+                        chapter: "Chương 6: Phân khúc thị trường theo Hành vi sử dụng (第六章 市场细分 — 行为细分与使用时机)",
+                        concept: "Phân khúc theo tình huống sử dụng (购买/使用时机细分) & Mở rộng dòng sản phẩm (产品线扩展)",
+                        detail: "Sự khác biệt giữa 'Một đôi' (一双) và 'Mười đôi' (十双) chính là nghệ thuật phân khúc hành vi: chia nhỏ nhu cầu theo từng thời điểm, địa điểm và môn thể thao cụ thể (giày chạy bộ, giày leo núi, giày đi dạo...) để kích thích mỗi khách hàng mua nhiều đôi thay vì chỉ một đôi đa năng."
+                    },
+                    {
+                        chapter: "Chương 3 & Chương 5: Nắm bắt xu hướng môi trường văn hóa xã hội (社会文化环境趋势)",
+                        concept: "Đón đầu xu hướng thể thao bình dân (平民运动潮流)",
+                        detail: "Thập niên 1970, phong trào chạy bộ và rèn luyện sức khỏe đại chúng bùng nổ tại Mỹ. Nike nhanh nhạy nắm bắt biến đổi môi trường văn hóa - xã hội này để mở rộng từ thị trường vận động viên chuyên nghiệp sang đại chúng."
+                    }
+                ],
+                vocab: {
+                    "头把交椅": { pinyin: "tóu bǎ jiāo yǐ", pos: "Danh từ", meaning: "Chiếc ghế đầu bảng / Ngôi vị số 1", note: "坐头把交椅: Giữ vị trí dẫn đầu ngành." },
+                    "所向披靡": { pinyin: "suǒ xiàng pī mǐ", pos: "Thành ngữ", meaning: "Đánh đâu thắng đó, không gì cản nổi", note: "Mô tả đà tăng trưởng áp đảo của Nike sau năm 1980." },
+                    "苦苦挣扎": { pinyin: "kǔ kǔ zhēng zhá", pos: "Thành ngữ", meaning: "Vật lộn vất vả, chật vật chống đỡ", note: "Adidas phải vất vả giữ vị trí thứ hai trước sự bành trướng của Nike." },
+                    "后来者居上": { pinyin: "hòu lái zhě jū shàng", pos: "Thành ngữ", meaning: "Người đến sau vượt lên trên", note: "Giống như Kangshifu và McCafé, Nike là điển hình của chiến lược kẻ thách thức vượt người dẫn đầu." },
+                    "迎合": { pinyin: "yíng hé", pos: "Động từ", meaning: "Đáp ứng, chiều theo, bắt nhịp", note: "迎合大众运动的需求: Đáp ứng nhu cầu thể thao của đại chúng." },
+                    "口号": { pinyin: "kǒu hào", pos: "Danh từ", meaning: "Khẩu hiệu (Slogan)", note: "Chương 7: Một trong ba yếu tố cốt lõi của nhận diện thương hiệu (Tên, Logo, Slogan)." },
+                    "鞋柜": { pinyin: "xié guì", pos: "Danh từ", meaning: "Tủ đựng giày", note: "Hình ảnh ẩn dụ đo lường mức độ thâm nhập vào từng hộ gia đình." },
+                    "雄心勃勃": { pinyin: "xióng xīn bó bó", pos: "Thành ngữ", meaning: "Tràn đầy tham vọng, hoài bão lớn", note: "Mô tả khát vọng sáng lập của Adolf Dassler." },
+                    "理念": { pinyin: "lǐ niàn", pos: "Danh từ", meaning: "Triết lý kinh doanh, quan niệm", note: "Chương 1: Triết lý kinh doanh quyết định chiến lược sản phẩm và thị phần." },
+                    "领头羊": { pinyin: "lǐng tóu yáng", pos: "Danh từ", meaning: "Con cừu đầu đàn (Người dẫn đầu thị trường - Market Leader)", note: "Nike giữ vững vị thế Market Leader trên thị trường giày thể thao toàn cầu." },
+                    "当之无愧": { pinyin: "dāng zhī wú kuì", pos: "Thành ngữ", meaning: "Xứng đáng không chút hổ thẹn", note: "Khẳng định vị thế số 1 hoàn toàn xứng đáng của Nike." },
+                    "过人之处": { pinyin: "guò rén zhī chù", pos: "Danh từ", meaning: "Điểm vượt trội hơn người khác", note: "Cả hai hãng đều có năng lực R&D, thương hiệu, kênh phân phối xuất sắc." },
+                    "赞助商": { pinyin: "zàn zhù shāng", pos: "Danh từ", meaning: "Nhà tài trợ (Sponsor)", note: "Chương 10: Tài trợ sự kiện thể thao (World Cup, Euro) là công cụ PR quan trọng." }
+                },
+                paragraphs: [
+                    {
+                        cn: "1972年，“耐克”诞生的时候，全世界都知道高质量运动鞋只有一个名字：阿迪达斯。当时，阿迪达斯在高端运动鞋市场上的份额几乎是100%，处于完全垄断地位。但是到了1980年，耐克初步超过阿迪达斯在美国运动鞋业内坐【头把交椅】，占据约50%的美国市场份额。此后，耐克更是【所向披靡】，牢牢占据运动鞋市场第一宝座，而阿迪达斯直到现在还在为保住第二的位置而【苦苦挣扎】。",
+                        vi: "Năm 1972 khi Nike ra đời, cả thế giới chỉ biết đến một cái tên cho giày thể thao chất lượng cao: Adidas. Khi đó Adidas chiếm gần 100% thị phần giày cao cấp, ở thế độc quyền hoàn toàn. Nhưng đến năm 1980, Nike đã bước đầu vượt qua Adidas để ngồi vào ghế số 1 ngành giày thể thao Mỹ với khoảng 50% thị phần, sau đó đánh đâu thắng đó, giữ chặt ngôi vương còn Adidas phải chật vật giữ vị trí thứ hai."
+                    },
+                    {
+                        cn: "那么，究竟是什么促使耐克【后来者居上】呢？最普遍的说法是耐克把握住20世纪70年代平民运动的潮流，【迎合】大众运动的需求，所以在市场上受到热烈欢迎。还有一个重要原因是耐克和阿迪达斯的【口号】不同。一个字的差距导致阿迪达斯让位于耐克。阿迪达斯的口号是：让每一个美国家庭的【鞋柜】中有一双阿迪达斯鞋。耐克的口号是：让每一个美国家庭的鞋柜中有十双耐克鞋。为何需要十双？耐克的解释是一天的不同时间、不同地点要穿不同的鞋——跑步鞋、登山鞋、散步鞋……",
+                        vi: "Vậy điều gì đã giúp Nike đến sau mà vượt lên trước? Cách lý giải phổ biến nhất là Nike nắm bắt được trào lưu thể thao bình dân thập niên 1970, đáp ứng nhu cầu vận động đại chúng. Một nguyên nhân quan trọng khác là khẩu hiệu của hai hãng khác nhau đúng một chữ: Adidas hô khẩu hiệu 'Để tủ giày mỗi gia đình Mỹ có MỘT đôi giày Adidas', còn Nike hô 'Để tủ giày mỗi gia đình Mỹ có MƯỜI đôi giày Nike'. Tại sao cần 10 đôi? Nike giải thích rằng mỗi thời điểm, địa điểm khác nhau trong ngày phải mang đôi giày chuyên biệt khác nhau — giày chạy bộ, giày leo núi, giày đi dạo..."
+                    },
+                    {
+                        cn: "表面上仅仅是一个字的差异，但代表着阿迪达斯和耐克完全不同的【理念】。1948年，阿道夫·达斯勒在“为每位运动员提供最好的鞋”这个简单而又【雄心勃勃】的理念的鼓励下，建立起阿迪达斯公司。而耐克的创始人菲尔·奈特的想法更简单：建立一个世界头号运动鞋公司。“为每位运动员提供最好的鞋”，意味着阿迪达斯的鞋是最高端、最先进的，但不一定是最畅销的。而“世界头号运动鞋公司”则要求耐克要占据最大的市场份额。目前阿迪达斯和耐克的现状正好符合了他们创始人的梦想。阿迪达斯虽然在为市场份额而烦恼，但仍被认为是最高品质的产品。耐克则稳稳地处于市场【领头羊】位置，是【当之无愧】的“世界头号运动鞋公司”。作为市场上绝对的领先者，阿迪达斯和耐克在研发、品牌、渠道、营销等方面都有【过人之处】。",
+                        vi: "Bề ngoài chỉ khác nhau một chữ nhưng đại diện cho hai triết lý hoàn toàn khác biệt. Năm 1948, Adolf Dassler lập nên Adidas với hoài bão 'Cung cấp đôi giày tốt nhất cho mỗi vận động viên' — nghĩa là giày Adidas tối tân, cao cấp nhất nhưng chưa chắc bán chạy nhất. Còn nhà sáng lập Nike Phil Knight đặt mục tiêu 'Xây dựng công ty giày thể thao số 1 thế giới' — đòi hỏi phải chiếm thị phần lớn nhất. Hiện tại cả hai đều đạt đúng giấc mơ ban đầu: Adidas vẫn được công nhận là sản phẩm chất lượng cao nhất, còn Nike vững vàng ở vị trí đầu đàn thế giới."
+                    }
+                ],
+                quizzes: [
+                    {
+                        id: 301,
+                        type: "Đọc hiểu chi tiết (Đề kiểm tra cuối bài)",
+                        qCn: "1. 根据课文判断正误：下列哪一项说法与原文完全符合？",
+                        qVi: "Phán đoán đúng sai dựa theo bài đọc: Phát biểu nào dưới đây hoàn toàn phù hợp với nguyên văn?",
+                        optsCn: ["A. 1972年耐克刚诞生时就已经超过了阿迪达斯", "B. 作者认为耐克的成功只有一个原因，即口号不同", "C. 阿迪达斯创始人的目标是占据最大的市场份额", "D. 现在阿迪达斯的鞋仍被人们认为是最高品质的产品"],
+                        optsVi: ["Năm 1972 khi vừa ra đời Nike đã vượt qua Adidas", "Tác giả cho rằng thành công của Nike chỉ có duy nhất một nguyên nhân là khác khẩu hiệu", "Mục tiêu của nhà sáng lập Adidas là chiếm lĩnh thị phần lớn nhất", "Hiện nay giày của Adidas vẫn được mọi người công nhận là sản phẩm có chất lượng cao nhất"],
+                        correct: 3,
+                        explain: "Đối chiếu bài tập 判断正误 trang 27: Câu 1 sai (1980 mới vượt), Câu 2 sai (có 2 nguyên nhân: trào lưu thể thao bình dân + khẩu hiệu), Câu 3 sai (mục tiêu Adidas là 'cung cấp đôi giày tốt nhất cho vận động viên'), Câu 4 (ý 5 trong sách) ĐÚNG."
+                    },
+                    {
+                        id: 302,
+                        type: "Vận dụng Marketing (Chương 6)",
+                        qCn: "2. 耐克提出“让每个美国家庭鞋柜中有十双耐克鞋（跑步鞋、登山鞋、散步鞋等）”，这运用了市场细分中的哪种依据？",
+                        qVi: "Nike đề xuất 'Để tủ giày mỗi gia đình Mỹ có 10 đôi giày Nike (chạy bộ, leo núi, đi dạo...)', điều này vận dụng căn cứ nào trong phân khúc thị trường?",
+                        optsCn: ["A. 地理环境细分（气候与地形）", "B. 行为细分（使用时机与追求利益细分）", "C. 收入水平细分", "D. 民族宗教细分"],
+                        optsVi: ["Phân khúc theo địa lý (khí hậu và địa hình)", "Phân khúc theo hành vi (tình huống/thời điểm sử dụng và lợi ích tìm kiếm)", "Phân khúc theo mức thu nhập", "Phân khúc theo dân tộc tôn giáo"],
+                        correct: 1,
+                        explain: "Chương 6 giáo trình 《市场营销学》: Chia nhỏ nhu cầu theo từng thời điểm, địa điểm sử dụng trong ngày (chạy bộ, leo núi, đi dạo) chính là phân khúc hành vi theo tình huống sử dụng (使用时机细分)."
+                    },
+                    {
+                        id: 303,
+                        type: "Vận dụng Marketing (Chương 1)",
+                        qCn: "3. 阿迪达斯创始人强调“为每位运动员提供最好的鞋”，侧重技术与品质巅峰，这在市场营销管理哲学中更接近哪种观念？",
+                        qVi: "Nhà sáng lập Adidas nhấn mạnh 'Cung cấp đôi giày tốt nhất cho mỗi vận động viên', chú trọng đỉnh cao kỹ thuật và chất lượng, trong triết lý quản trị Marketing điều này gần với quan điểm nào?",
+                        optsCn: ["A. 产品观念 (Product Concept)", "B. 推销观念 (Selling Concept)", "C. 绿色营销观念", "D. 关系营销观念"],
+                        optsVi: ["Quan điểm sản phẩm (tập trung hoàn thiện chất lượng và tính năng sản phẩm)", "Quan điểm bán hàng", "Quan điểm Marketing xanh", "Quan điểm Marketing quan hệ"],
+                        correct: 0,
+                        explain: "Chương 1 giáo trình: Quan điểm sản phẩm (产品观念) tin rằng người tiêu dùng ưa chuộng sản phẩm có chất lượng cao nhất và tính năng tốt nhất, nên doanh nghiệp dồn sức cải tiến chất lượng kỹ thuật."
+                    },
+                    {
+                        id: 304,
+                        type: "Đọc hiểu thông tin nền",
+                        qCn: "4. 根据“背景链接”，耐克公司（NIKE）在1963年创立时的原名是什么？",
+                        qVi: "Theo phần 'Thông tin bối cảnh (背景链接)', tên ban đầu của công ty Nike khi thành lập năm 1963 là gì?",
+                        optsCn: ["A. 蓝带体育用品公司 (Blue Ribbon Sports)", "B. 国际足联用品公司", "C. 俄勒冈运动鞋厂", "D. 达斯勒体育用品公司"],
+                        optsVi: ["Công ty Dụng cụ Thể thao Blue Ribbon (蓝带体育用品公司)", "Công ty Dụng cụ FIFA", "Xưởng giày thể thao Oregon", "Công ty Thể thao Dassler"],
+                        correct: 0,
+                        explain: "Phần 背景链接 trang 27 ghi rõ: Thành lập năm 1963 với tên gọi '蓝带体育用品公司' (Blue Ribbon Sports), đến năm 1972 mới đổi tên thành Nike."
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // TRẠNG THÁI ỨNG DỤNG
+        // ==========================================
+        let currentArticleIdx = 0;
+        let currentTab = "analysis";
+        let showParagraphVi = false;
+        let showQuizVi = true;
+        let userQuizAnswers = {}; // key: questionId, value: optionIdx
+
+        // ==========================================
+        // KHỞI TẠO & ĐIỀU HƯỚNG
+        // ==========================================
+        window.onload = function () {
+            renderAll();
+            updateScore();
+        };
+
+        function selectArticle(idx) {
+            currentArticleIdx = idx;
+            closeVocabPopup();
+            for (let i = 0; i < articlesData.length; i++) {
+                const btn = document.getElementById(`artBtn${i}`);
+                if (i === idx) {
+                    btn.className = "px-4 py-2 rounded-xl text-sm md:text-base font-bold bg-emerald-500 text-white whitespace-nowrap transition shadow-sm";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-sm md:text-base font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition";
+                }
+            }
+            renderAll();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            if (tab !== 'reading') closeVocabPopup();
+
+            const tabs = ['analysis', 'reading', 'quiz'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    btn.className = "px-4 md:px-6 py-3 text-sm md:text-base font-bold text-emerald-600 border-b-4 border-emerald-600 whitespace-nowrap transition";
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = "px-4 md:px-6 py-3 text-sm md:text-base font-bold text-slate-500 hover:text-slate-800 border-b-4 border-transparent whitespace-nowrap transition";
+                }
+            });
+        }
+
+        function renderAll() {
+            const art = articlesData[currentArticleIdx];
+            document.getElementById('artQuizCount').textContent = art.quizzes.length;
+            document.getElementById('vocabCountBadge').textContent = Object.keys(art.vocab).length;
+            renderAnalysis(art);
+            renderReading(art);
+            renderQuiz(art);
+        }
+
+        // ==========================================
+        // RENDER TAB 1: LIÊN KẾT GIÁO TRÌNH MARKETING
+        // ==========================================
+        function renderAnalysis(art) {
+            const container = document.getElementById('panelAnalysis');
+            const cardsHtml = art.textbookMapping.map((item, idx) => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 shadow-sm hover:border-emerald-300 transition">
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Điểm nối #${idx + 1}</span>
+                        <h4 class="font-bold text-emerald-800 text-base md:text-lg">${item.chapter}</h4>
+                    </div>
+                    <div class="bg-amber-50 border-l-4 border-amber-400 px-3.5 py-2 rounded-r-xl text-sm md:text-base font-semibold text-amber-950 mb-3">
+                        🎯 Kiến thức trọng tâm: ${item.concept}
+                    </div>
+                    <p class="text-slate-700 text-sm md:text-base leading-relaxed whitespace-pre-line">${item.detail}</p>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl p-6 md:p-8 shadow-sm">
+                    <span class="inline-block bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                        ${art.badge}
+                    </span>
+                    <h2 class="cn-text text-2xl md:text-3xl font-bold mb-1">${art.titleCn}</h2>
+                    <p class="text-emerald-300 font-semibold text-base md:text-lg mb-4">${art.titleVi}</p>
+                    <div class="bg-white/10 rounded-xl p-4 text-sm md:text-base text-slate-200 leading-relaxed">
+                        <strong class="text-white">📌 Tóm tắt Case Study:</strong> ${art.summaryVi}
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-900 text-lg md:text-xl mb-4 flex items-center gap-2">
+                        <span>🔗</span>
+                        <span>Phân tích đối chiếu với Giáo trình《市场营销学》(Hao Na & Yuan Fei)</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+                        ${cardsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // RENDER TAB 2: BÀI ĐỌC CHẠM TRA TỪ MỚI
+        // ==========================================
+        function parseInteractiveText(cnText, vocabDict) {
+            // Thay thế các từ nằm trong ngoặc 【từ】 thành thẻ span tương tác
+            return cnText.replace(/【(.*?)】/g, (match, word) => {
+                if (vocabDict[word]) {
+                    return `<span class="vocab-token" onclick="openVocabPopup('${word}', this)">${word}</span>`;
+                }
+                return word;
+            });
+        }
+
+        function renderReading(art) {
+            const container = document.getElementById('articleBodyContainer');
+            const parasHtml = art.paragraphs.map((p, index) => `
+                <div class="pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                    <p class="cn-text text-lg md:text-xl text-slate-900 leading-loose tracking-wide">
+                        ${parseInteractiveText(p.cn, art.vocab)}
+                    </p>
+                    ${showParagraphVi ? `
+                        <div class="mt-3 bg-slate-50 border-l-4 border-emerald-500 p-3.5 rounded-r-xl text-sm md:text-base text-slate-700 leading-relaxed">
+                            <span class="font-bold text-emerald-700">Dịch nghĩa đoạn ${index + 1}:</span> ${p.vi}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="border-b border-slate-200 pb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">${art.badge}</span>
+                    <h2 class="cn-text text-2xl md:text-3xl font-bold text-slate-900 mt-1">${art.titleCn}</h2>
+                    <p class="text-sm md:text-base text-slate-500 mt-1">${art.titleVi}</p>
+                </div>
+                <div class="space-y-5">
+                    ${parasHtml}
+                </div>
+            `;
+
+            // Render bảng tổng hợp từ vựng
+            const vocabGrid = document.getElementById('vocabGrid');
+            vocabGrid.innerHTML = Object.entries(art.vocab).map(([word, info]) => `
+                <div onclick="openVocabPopup('${word}', null)" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span class="cn-text font-bold text-lg text-indigo-900">${word}</span>
+                        <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${info.pinyin}</span>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-800 mt-1">${info.meaning}</p>
+                    <p class="text-xs text-slate-500 mt-1 line-clamp-2">${info.note}</p>
+                </div>
+            `).join('');
+        }
+
+        function toggleTranslation() {
+            showParagraphVi = !showParagraphVi;
+            const btn = document.getElementById('btnToggleTrans');
+            btn.textContent = showParagraphVi ? "Dịch Việt từng đoạn: BẬT" : "Dịch Việt từng đoạn: TẮT";
+            btn.classList.toggle('bg-indigo-600', showParagraphVi);
+            btn.classList.toggle('text-white', showParagraphVi);
+            btn.classList.toggle('bg-white', !showParagraphVi);
+            btn.classList.toggle('text-indigo-700', !showParagraphVi);
+            renderReading(articlesData[currentArticleIdx]);
+        }
+
+        function toggleVocabListModal() {
+            const box = document.getElementById('vocabSummaryBox');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                box.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function openVocabPopup(word, el) {
+            const art = articlesData[currentArticleIdx];
+            const info = art.vocab[word];
+            if (!info) return;
+
+            // Highlight từ đang chọn
+            document.querySelectorAll('.vocab-token').forEach(node => node.classList.remove('active-word'));
+            if (el) el.classList.add('active-word');
+
+            document.getElementById('popWord').textContent = word;
+            document.getElementById('popPinyin').textContent = info.pinyin;
+            document.getElementById('popPos').textContent = info.pos;
+            document.getElementById('popMeaning').textContent = info.meaning;
+            document.getElementById('popMarketingNote').textContent = "📘 Ghi chú Marketing: " + info.note;
+
+            const card = document.getElementById('vocabPopupCard');
+            card.classList.remove('translate-y-40', 'opacity-0', 'pointer-events-none');
+        }
+
+        function closeVocabPopup() {
+            document.querySelectorAll('.vocab-token').forEach(node => node.classList.remove('active-word'));
+            const card = document.getElementById('vocabPopupCard');
+            card.classList.add('translate-y-40', 'opacity-0', 'pointer-events-none');
+        }
+
+        // ==========================================
+        // RENDER TAB 3: ĐỀ THI TRẮC NGHIỆM
+        // ==========================================
+        function renderQuiz(art) {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = art.quizzes.map((q) => {
+                const chosen = userQuizAnswers[q.id];
+                const isAnswered = chosen !== undefined;
+                const isRight = isAnswered && chosen === q.correct;
+
+                const optionsHtml = q.optsCn.map((optCn, optIdx) => {
+                    let cls = "w-full text-left p-3.5 md:p-4 rounded-xl border text-sm md:text-base transition flex items-center justify-between gap-3 ";
+                    let badge = "";
+
+                    if (!isAnswered) {
+                        cls += "border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 cursor-pointer";
+                    } else if (optIdx === q.correct) {
+                        cls += "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                        badge = `<span class="shrink-0 text-xs bg-emerald-600 text-white px-2.5 py-1 rounded-lg">✓ Đúng</span>`;
+                    } else if (optIdx === chosen) {
+                        cls += "border-rose-500 bg-rose-50 text-rose-950 font-medium";
+                        badge = `<span class="shrink-0 text-xs bg-rose-600 text-white px-2.5 py-1 rounded-lg">✕ Bạn chọn</span>`;
+                    } else {
+                        cls += "border-slate-100 bg-slate-50 text-slate-400 opacity-75";
+                    }
+
+                    return `
+                        <button onclick="answerQuiz(${q.id}, ${optIdx})" ${isAnswered ? 'disabled' : ''} class="${cls}">
+                            <div>
+                                <div class="cn-text font-medium text-base md:text-lg">${optCn}</div>
+                                ${showQuizVi ? `<div class="text-xs md:text-sm text-slate-500 mt-0.5">${q.optsVi[optIdx]}</div>` : ''}
+                            </div>
+                            ${badge}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl border ${isAnswered ? (isRight ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'} p-5 md:p-7 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-lg">${q.type}</span>
+                            ${isAnswered ? `<span class="text-xs font-bold ${isRight ? 'text-emerald-600' : 'text-rose-600'}">${isRight ? 'Chính xác!' : 'Chưa chính xác'}</span>` : ''}
+                        </div>
+                        <h4 class="cn-text font-bold text-slate-900 text-lg md:text-xl leading-relaxed">${q.qCn}</h4>
+                        ${showQuizVi ? `<p class="text-sm md:text-base text-slate-600 mt-1 mb-4">${q.qVi}</p>` : '<div class="mb-4"></div>'}
+                        <div class="space-y-2.5">
+                            ${optionsHtml}
+                        </div>
+                        ${isAnswered ? `
+                            <div class="mt-4 pt-4 border-t border-slate-100 bg-slate-50 rounded-xl p-4 text-sm md:text-base text-slate-800">
+                                <strong class="text-emerald-700">💡 Giải thích đáp án:</strong> ${q.explain}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerQuiz(qId, optIdx) {
+            if (userQuizAnswers[qId] !== undefined) return;
+            userQuizAnswers[qId] = optIdx;
+            updateScore();
+            renderQuiz(articlesData[currentArticleIdx]);
+        }
+
+        function toggleQuizVi() {
+            showQuizVi = !showQuizVi;
+            const btn = document.getElementById('btnQuizVi');
+            btn.textContent = showQuizVi ? "Gợi ý dịch Việt: BẬT" : "Gợi ý dịch Việt: TẮT";
+            renderQuiz(articlesData[currentArticleIdx]);
+        }
+
+        function resetArticleQuiz() {
+            const art = articlesData[currentArticleIdx];
+            art.quizzes.forEach(q => delete userQuizAnswers[q.id]);
+            updateScore();
+            renderQuiz(art);
+        }
+
+        function updateScore() {
+            let total = 0;
+            let right = 0;
+            articlesData.forEach(art => {
+                art.quizzes.forEach(q => {
+                    if (userQuizAnswers[q.id] !== undefined) {
+                        total++;
+                        if (userQuizAnswers[q.id] === q.correct) right++;
+                    }
+                });
+            });
+            document.getElementById('scoreDisplay').textContent = `${right} / ${total}`;
+        }
+    </script>
+</body>
+</html>
